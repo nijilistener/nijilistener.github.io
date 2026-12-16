@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>NIJILISTENER</title>
+<style>
+:root{--bg:#101116;--panel:#191b23;--line:#30333e;--text:#f5f5f7;--muted:#a1a4b1;--accent:#f08b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:900px;margin:auto;padding:24px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 22px}.brand{font-weight:900;letter-spacing:.08em}.unofficial,.muted{color:var(--muted);font-size:12px}.hero{padding:48px 0 30px}h1{font-size:clamp(34px,8vw,58px);line-height:1.1;margin:12px 0}h1 span{color:var(--accent)}p{line-height:1.7;color:var(--muted)}button{border:1px solid var(--line);background:#252832;color:var(--text);padding:12px 16px;border-radius:11px;font-weight:700}button.primary{background:var(--accent);color:#211817;border-color:var(--accent)}.notice{padding:13px;border:1px solid #4a3c42;border-radius:12px;background:#241e25;color:#ddc9cb;font-size:12px;line-height:1.7}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:34px 0 14px}h2{font-size:21px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}input,select,textarea{width:100%;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;font:inherit}.filters input{grid-column:1/-1}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#3a2a31;color:#f3c8c0}.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.box{width:min(480px,100%);background:var(--panel);padding:20px;border-radius:16px;max-height:90vh;overflow:auto}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}footer{border-top:1px solid var(--line);margin-top:45px;padding-top:18px;font-size:11px;color:var(--muted);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">✦ NIJILISTENER</div><div class="unofficial">UNOFFICIAL FAN PROJECT</div></header>
+<section class="hero"><div class="muted">A COMMUNITY FOR NIJISANJI LISTENERS</div><h1>같은 최애를 좋아하는<br><span>친구를 찾아봐.</span></h1><p>좋아하는 라이버도, 언어도 다르지만<br>니지산지를 좋아한다는 마음으로 연결되는 곳.</p><button class="primary" onclick="document.querySelector('#people').scrollIntoView({behavior:'smooth'})">친구 둘러보기 ↗</button> <button onclick="openForm()">내 프로필 만들기</button></section>
+<div class="notice">NIJILISTENER는 공식 서비스가 아닌 팬 제작 프로젝트입니다. 실명, 학교, 주소, 전화번호, 외부 연락처 등 개인정보는 작성하지 마세요. 프로필은 공개됩니다.</div>
+<section id="people"><div class="head"><div><h2>LISTENERS</h2><div class="muted">취향이 맞는 리스너를 찾아보세요.</div></div><button class="primary" onclick="openForm()">＋ 프로필 만들기</button></div>
+<div class="filters"><input id="q" placeholder="닉네임 또는 최애 검색" oninput="render()"><select id="lang" onchange="render()"><option value="">모든 언어</option><option>한국어</option><option>日本語</option><option>English</option></select></div><div id="cards" class="cards"><div class="empty">프로필을 불러오는 중...</div></div></section>
+<footer>NIJILISTENER · Unofficial fan-made community concept.<br>NIJISANJI 및 관련 명칭·상표의 권리는 각 권리자에게 있습니다. 본 프로젝트는 ANYCOLOR Inc. 및 NIJISANJI와 제휴·승인·운영 관계가 없습니다.</footer>
+</div>
+<div class="modal" id="modal"><div class="box"><h2>리스너 프로필 만들기</h2><div class="field"><label>닉네임 (20자 이내)</label><input id="nickname" maxlength="20"></div><div class="field"><label>최애 라이버 (여러 명은 쉼표로 구분)</label><input id="oshi" maxlength="100" placeholder="예: 葛葉, 叶"></div><div class="field"><label>언어</label><select id="language"><option>한국어</option><option>日本語</option><option>English</option></select></div><div class="field"><label>한 줄 소개 (100자 이내)</label><textarea id="intro" maxlength="100" rows="3"></textarea></div><p class="muted">개인정보나 외부 연락처는 입력하지 마세요.</p><div class="actions"><button onclick="closeForm()">취소</button><button class="primary" onclick="saveProfile()">저장하기</button></div></div></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const SUPABASE_URL = "https://zcwuyfzygycgizdtogis.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let myId = null, profiles = [];
+const $ = id => document.getElementById(id);
+window.openForm=()=> $("modal").classList.add("show");
+window.closeForm=()=> $("modal").classList.remove("show");
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function start(){
+ if(SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")){$("cards").innerHTML='<div class="empty">Publishable key 설정이 필요합니다.</div>';return;}
+ const {data,error}=await db.auth.getSession();
+ if(error) console.error(error);
+ if(!data.session){const r=await db.auth.signInAnonymously();if(r.error){$("cards").innerHTML='<div class="empty">익명 로그인 실패: '+esc(r.error.message)+'</div>';return;}myId=r.data.user.id;}else myId=data.session.user.id;
+ await loadProfiles();
+}
+async function loadProfiles(){
+ const {data,error}=await db.from("profiles").select("id,nickname,language,oshi,introduction,created_at").order("created_at",{ascending:false});
+ if(error){$("cards").innerHTML='<div class="empty">프로필을 불러오지 못했어요: '+esc(error.message)+'</div>';return;}
+ profiles=data||[];render();
+}
+function render(){
+ const q=$("q").value.trim().toLowerCase(), lang=$("lang").value;
+ const list=profiles.filter(p=>(!lang||p.language===lang)&&(!q||(p.nickname+" "+(p.oshi||[]).join(" ")).toLowerCase().includes(q)));
+ $("cards").innerHTML=list.length?list.map(p=>`<article class="card"><strong>${esc(p.nickname)}</strong><div class="muted">${esc(p.language)} · Listener</div><p>${esc(p.introduction||"안녕하세요!")}</p><div class="tags">${(p.oshi||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>${p.id===myId?'<p><button onclick="deleteMine()">내 프로필 삭제</button></p>':""}</article>`).join(""):'<div class="empty">아직 프로필이 없어요. 첫 리스너가 되어보세요!</div>';
+}
+window.saveProfile=async()=>{
+ const nickname=$("nickname").value.trim(), oshi=$("oshi").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5), language=$("language").value, introduction=$("intro").value.trim();
+ if(!nickname||!oshi.length){alert("닉네임과 최애를 입력해 주세요.");return;}
+ const {error}=await db.from("profiles").upsert({id:myId,nickname,language,oshi,introduction});
+ if(error){alert("저장 실패: "+error.message);return;}
+ closeForm();$("nickname").value=$("oshi").value=$("intro").value="";await loadProfiles();alert("프로필을 저장했어요!");
+};
+window.deleteMine=async()=>{if(!confirm("내 프로필을 삭제할까요?"))return;const {error}=await db.from("profiles").delete().eq("id",myId);if(error)alert(error.message);else await loadProfiles();};
+start();
+</script>
+</body></html>
