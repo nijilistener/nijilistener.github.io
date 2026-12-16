@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <title>NIJILISTENER — Find your nijisanji people</title>
+  <meta name="description" content="NIJILISTENER는 니지산지 팬들이 취향이 맞는 친구를 찾는 비공식 팬 프로젝트입니다.">
+  <style>
+    :root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#30333e;--text:#f5f5f7;--muted:#a1a4b1;--accent:#f08b78;--accent2:#f6b4a5;--lav:#b8a9ed}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .wrap{max-width:1040px;margin:auto;padding:24px 22px 70px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 24px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,var(--accent),var(--lav));display:grid;place-items:center;color:#17151b;font-weight:900;font-size:19px}
+    .brandname{font-size:19px;font-weight:900;letter-spacing:.06em}.tagline{font-size:11px;color:var(--muted);margin-top:3px}
+    .unofficial{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+    .hero{padding:58px 0 38px;max-width:720px}.eyebrow{color:var(--accent2);font-size:12px;font-weight:800;letter-spacing:.16em}
+    h1{font-size:clamp(34px,7vw,62px);line-height:1.08;letter-spacing:-.055em;margin:14px 0 16px}
+    h1 span{color:var(--accent)}.hero p{color:var(--muted);font-size:15px;line-height:1.8;margin:0;max-width:570px}
+    .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:12px 17px;border-radius:12px;font-weight:750}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#211817}.btn:hover{filter:brightness(1.08)}
+    .notice{border:1px solid #4a3c42;background:#241e25;color:#d9c6c8;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.65;margin:10px 0 30px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 16px}.section-head h2{margin:0;font-size:21px;letter-spacing:-.03em}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-bottom:16px}
+    input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px 13px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .profile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}
+    .profile-top{display:flex;align-items:center;gap:11px}.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:linear-gradient(135deg,#625b83,#d18b8c);display:grid;place-items:center;font-size:19px}
+    .name{font-weight:800}.meta{font-size:11px;color:var(--muted);margin-top:4px}.bio{font-size:13px;line-height:1.65;color:#d4d4dc;margin:15px 0}
+    .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:10px;color:#e5c9c6;background:#3a2a31;border:1px solid #513c45;padding:5px 8px;border-radius:30px}
+    .card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:13px;border-top:1px solid var(--line);gap:8px}.small{font-size:11px;color:var(--muted)}
+    .follow{background:transparent;border:1px solid var(--line);color:var(--text);padding:8px 11px;border-radius:9px;font-size:11px;font-weight:750}.follow.active{background:#3a2a31;border-color:#805b64;color:#ffd1c7}
+    .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:35px 10px;border:1px dashed var(--line);border-radius:14px}
+    .community{display:grid;grid-template-columns:1fr 1fr;gap:14px}.feature{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px}.feature .symbol{font-size:22px}.feature h3{margin:10px 0 7px;font-size:15px}.feature p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+    footer{border-top:1px solid var(--line);margin-top:50px;padding-top:20px;color:var(--muted);font-size:11px;line-height:1.8}
+    .modal-back{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-height:90vh;overflow:auto}.modal h2{margin:0 0 16px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f5f1f1;color:#17151b;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:700;display:none;z-index:10}
+    @media(max-width:720px){.wrap{padding:16px 16px 55px}.hero{padding:43px 0 27px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.cards{grid-template-columns:1fr 1fr}.unofficial{font-size:10px}.community{grid-template-columns:1fr}}
+    @media(max-width:480px){.cards{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.brandname{font-size:17px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">N</div><div><div class="brandname">NIJILISTENER</div><div class="tagline">FIND YOUR NIJISANJI PEOPLE</div></div></div>
+    <div class="unofficial">UNOFFICIAL FAN PROJECT</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">A COMMUNITY FOR NIJISANJI LISTENERS</div>
+    <h1>같은 최애를 좋아하는<br><span>친구를 찾아봐.</span></h1>
+    <p>좋아하는 라이버도, 언어도, 팬 활동 방식도 다르지만<br>니지산지를 좋아한다는 마음으로 연결되는 곳.</p>
+    <div class="actions">
+      <button class="btn primary" onclick="document.getElementById('people').scrollIntoView({behavior:'smooth'})">친구 둘러보기 ↗</button>
+      <button class="btn" onclick="openModal()">내 프로필 만들기</button>
+    </div>
+  </section>
+
+  <div class="notice">※ NIJILISTENER는 니지산지 공식 서비스가 아닌 팬 제작 프로젝트입니다. 예시 프로필은 화면 확인을 위한 샘플이며 실제 이용자 정보가 아닙니다. 실명, 학교, 주소, 전화번호 등 개인정보는 작성하지 마세요.</div>
+
+  <section id="people">
+    <div class="section-head"><div><h2>LISTENERS</h2><p>취향이 맞는 리스너를 찾아보세요.</p></div><button class="btn primary" onclick="openModal()">＋ 프로필 만들기</button></div>
+    <div class="filters">
+      <input id="search" placeholder="닉네임 또는 최애 검색" oninput="render()">
+      <select id="language" onchange="render()"><option value="">모든 언어</option><option>한국어</option><option>日本語</option><option>English</option></select>
+      <select id="oshi" onchange="render()"><option value="">모든 최애</option><option>葛葉</option><option>叶</option><option>不破湊</option><option>星川サラ</option><option>剣持刀也</option></select>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>ABOUT NIJILISTENER</h2><p>서로의 팬 활동을 존중하는 공간을 지향합니다.</p></div></div>
+    <div class="community">
+      <div class="feature"><div class="symbol">♡</div><h3>Find your people</h3><p>좋아하는 라이버와 언어를 바탕으로 취향이 맞는 팬을 발견해요.</p></div>
+      <div class="feature"><div class="symbol">✳</div><h3>Respect every oshi</h3><p>서로 다른 최애와 응원 방식을 존중하고 편안하게 교류해요.</p></div>
+    </div>
+  </section>
+
+  <footer>NIJILISTENER · Unofficial fan-made community concept.<br>NIJISANJI 및 관련 명칭·상표의 권리는 각 권리자에게 있습니다. 본 프로젝트는 ANYCOLOR Inc. 및 NIJISANJI와 제휴·승인·운영 관계가 없습니다.<br><br>현재 버전은 디자인 미리보기입니다. 이 브라우저에서 만든 프로필은 이 기기에만 저장되며 다른 이용자에게 공개되지 않습니다.</footer>
+</div>
+
+<div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">리스너 프로필 만들기</h2>
+    <div class="field"><label for="nickname">닉네임</label><input id="nickname" maxlength="20" placeholder="사용할 닉네임"></div>
+    <div class="field"><label for="fav">최애 라이버</label><input id="fav" maxlength="60" placeholder="예: 葛葉, 叶"></div>
+    <div class="field"><label for="lang">주로 사용하는 언어</label><select id="lang"><option>한국어</option><option>日本語</option><option>English</option></select></div>
+    <div class="field"><label for="intro">한 줄 소개</label><textarea id="intro" rows="3" maxlength="100" placeholder="좋아하는 콘텐츠나 함께 이야기하고 싶은 주제"></textarea></div>
+    <p class="small">개인정보나 외부 연락처는 입력하지 마세요. 지금 버전의 프로필은 현재 브라우저에만 저장됩니다.</p>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">취소</button><button class="btn primary" onclick="saveProfile()">저장하기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const samples = [
+ {name:"mio",lang:"한국어",oshi:["葛葉","叶"],bio:"게임 방송이랑 노래 이야기 좋아해요. 편하게 이야기 나눠요!",mark:"✦"},
+ {name:"ゆき",lang:"日本語",oshi:["不破湊"],bio:"切り抜きや歌ってみたをよく見ます。仲良くしてください！",mark:"☾"},
+ {name:"luna",lang:"English",oshi:["星川サラ"],bio:"Here for streams, clips, and sharing fanart discoveries.",mark:"♡"},
+ {name:"haru",lang:"한국어",oshi:["剣持刀也","叶"],bio:"방송 같이 보고 감상 나눌 친구를 찾고 있어요.",mark:"✧"},
+ {name:"sora",lang:"日本語",oshi:["葛葉"],bio:"ゲーム配信が好きです。よろしくお願いします！",mark:"❀"},
+ {name:"nana",lang:"한국어",oshi:["不破湊","星川サラ"],bio:"여러 라이버를 두루 좋아해요. 천천히 친해져요!",mark:"☆"}
+];
+let profiles = [...samples];
+try { const saved = JSON.parse(localStorage.getItem("nijil_listener_profiles")||"[]"); profiles = [...saved,...samples]; } catch(e){}
+let following = new Set();
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const lang=document.getElementById("language").value, oshi=document.getElementById("oshi").value;
+ const list=profiles.filter(p=>(!q||(p.name+" "+p.oshi.join(" ")).toLowerCase().includes(q))&&(!lang||p.lang===lang)&&(!oshi||p.oshi.includes(oshi)));
+ const root=document.getElementById("cards");
+ if(!list.length){root.innerHTML='<div class="empty">검색 결과가 없어요. 다른 조건으로 찾아보세요.</div>';return}
+ root.innerHTML=list.map((p,i)=>`<article class="profile"><div class="profile-top"><div class="avatar">${escapeHTML(p.mark||"♡")}</div><div><div class="name">${escapeHTML(p.name)}</div><div class="meta">${escapeHTML(p.lang)} · Listener</div></div></div><p class="bio">${escapeHTML(p.bio)}</p><div class="tags">${p.oshi.map(x=>`<span class="tag">${escapeHTML(x)}</span>`).join("")}</div><div class="card-bottom"><span class="small">NIJISANJI FAN</span><button class="follow ${following.has(p.name)?"active":""}" onclick="toggleFollow('${encodeURIComponent(p.name)}')">${following.has(p.name)?"관심 표시됨":"관심 표시"}</button></div></article>`).join("");
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toggleFollow(encoded){const n=decodeURIComponent(encoded);following.has(n)?following.delete(n):following.add(n);render();}
+function openModal(){document.getElementById("modal").classList.add("show")}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2400)}
+function saveProfile(){
+ const name=document.getElementById("nickname").value.trim(), fav=document.getElementById("fav").value.trim(), lang=document.getElementById("lang").value, bio=document.getElementById("intro").value.trim();
+ if(!name||!fav){toast("닉네임과 최애를 입력해 주세요.");return}
+ const p={name,lang,oshi:fav.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5),bio:bio||"안녕하세요! 잘 부탁드려요.",mark:"♡"};
+ profiles.unshift(p);
+ try{const own=JSON.parse(localStorage.getItem("nijil_listener_profiles")||"[]");own.unshift(p);localStorage.setItem("nijil_listener_profiles",JSON.stringify(own));}catch(e){}
+ closeModal();["nickname","fav","intro"].forEach(id=>document.getElementById(id).value="");render();toast("이 브라우저에 프로필을 저장했어요.");document.getElementById("people").scrollIntoView({behavior:"smooth"});
+}
+render();
+</script>
+</body>
+</html>
